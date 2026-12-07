@@ -619,7 +619,7 @@ module Kitchen
         # `userns_host: true` is the older spelling of `user_ns_mode: host`.
         # The explicit setting wins when both are given.
         config["HostConfig"]["UsernsMode"] = "host" if self[:userns_host]
-        unless self[:user_ns_mode].to_s.empty?
+        unless self[:user_ns_mode].nil?
           config["HostConfig"]["UsernsMode"] = self[:user_ns_mode]
         end
 

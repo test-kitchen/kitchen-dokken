@@ -428,7 +428,7 @@ describe Kitchen::Driver::Dokken do
 
       volumes, _binds = driver.send(:calc_volumes_binds)
 
-      _(volumes).must_equal("/var/lib/anon" => {})
+      _(volumes).must_equal({ "/var/lib/anon" => {} })
     end
 
     it "carries explicitly configured binds through" do
@@ -444,7 +444,7 @@ describe Kitchen::Driver::Dokken do
 
       volumes, _binds = driver.send(:calc_volumes_binds)
 
-      _(volumes).must_equal("/anon" => {})
+      _(volumes).must_equal({ "/anon" => {} })
     end
 
     it "passes an already-coerced PartialHash straight through" do
@@ -500,15 +500,15 @@ describe Kitchen::Driver::Dokken do
     end
 
     it "passes a hash through" do
-      _(tmpfs("/run" => "rw")).must_equal("/run" => "rw")
+      _(tmpfs("/run" => "rw")).must_equal({ "/run" => "rw" })
     end
 
     it "splits a path:options string" do
-      _(tmpfs(["/run:rw,noexec,size=65536k"])).must_equal("/run" => "rw,noexec,size=65536k")
+      _(tmpfs(["/run:rw,noexec,size=65536k"])).must_equal({ "/run" => "rw,noexec,size=65536k" })
     end
 
     it "maps a bare path to empty options" do
-      _(tmpfs(["/run"])).must_equal("/run" => "")
+      _(tmpfs(["/run"])).must_equal({ "/run" => "" })
     end
 
     it "keeps commas in the options rather than splitting on them" do
@@ -537,17 +537,17 @@ describe Kitchen::Driver::Dokken do
     it "is just the configured port bindings when no ssh port is pinned" do
       config[:ports] = ["8080:80"]
 
-      _(driver.send(:data_port_bindings)).must_equal(
+      _(driver.send(:data_port_bindings)).must_equal({
         "80/tcp" => [{ "HostIp" => "0.0.0.0", "HostPort" => "8080" }]
-      )
+      })
     end
 
     it "pins the ssh port when data_ssh_port is set" do
       config[:data_ssh_port] = 2222
 
-      _(driver.send(:data_port_bindings)).must_equal(
+      _(driver.send(:data_port_bindings)).must_equal({
         "22/tcp" => [{ "HostIp" => "0.0.0.0", "HostPort" => "2222" }]
-      )
+      })
     end
 
     it "merges the pinned ssh port with the configured bindings" do
@@ -571,7 +571,7 @@ describe Kitchen::Driver::Dokken do
       endpoint = {}
       driver.send(:add_dns_config, endpoint)
 
-      _(endpoint).must_equal("DNSConfig" => { "Nameservers" => ["8.8.8.8"] })
+      _(endpoint).must_equal({ "DNSConfig" => { "Nameservers" => ["8.8.8.8"] } })
     end
 
     it "adds the search domains when dns_search is set" do
@@ -579,7 +579,7 @@ describe Kitchen::Driver::Dokken do
       endpoint = {}
       driver.send(:add_dns_config, endpoint)
 
-      _(endpoint).must_equal("DNSConfig" => { "Search" => ["example.com"] })
+      _(endpoint).must_equal({ "DNSConfig" => { "Search" => ["example.com"] } })
     end
   end
 
@@ -1665,9 +1665,9 @@ describe Kitchen::Driver::Dokken do
     it "decodes a basic auth entry" do
       write_docker_config("auths" => { "quay.io" => { "auth" => Base64.strict_encode64("user:secret") } })
 
-      _(driver.send(:docker_config_creds)["quay.io"]).must_equal(
+      _(driver.send(:docker_config_creds)["quay.io"]).must_equal({
         serveraddress: "quay.io", username: "user", password: "secret"
-      )
+      })
     end
 
     # A colon is legal in a registry password -- Docker's own tokens routinely
@@ -1692,7 +1692,7 @@ describe Kitchen::Driver::Dokken do
       helper = driver.send(:docker_config_creds)["quay.io"]
 
       _(helper).must_respond_to :call
-      _(helper.call).must_equal(serveraddress: "quay.io", username: "u", password: "s")
+      _(helper.call).must_equal({ serveraddress: "quay.io", username: "u", password: "s" })
     end
 
     it "reads the file only once" do

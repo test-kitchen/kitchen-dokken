@@ -183,9 +183,9 @@ describe Kitchen::Driver::Dokken do
       # ever read it was the debug line in the privileged branch. Setting it
       # did nothing at all.
       it "is sent as UsernsMode" do
-        extra_config[:user_ns_mode] = "keep-id"
+        extra_config[:user_ns_mode] = "host"
 
-        _(runner_payload["HostConfig"]["UsernsMode"]).must_equal "keep-id"
+        _(runner_payload["HostConfig"]["UsernsMode"]).must_equal "host"
       end
 
       it "is omitted when not configured, so the daemon default applies" do
@@ -194,15 +194,15 @@ describe Kitchen::Driver::Dokken do
 
       # userns_host is the older spelling of `user_ns_mode: host`, so the
       # explicit setting is the one that means something when both are given.
-      it "wins over userns_host" do
+      it "can select the daemon default explicitly over userns_host" do
         extra_config[:userns_host] = true
-        extra_config[:user_ns_mode] = "keep-id"
+        extra_config[:user_ns_mode] = ""
 
-        _(runner_payload["HostConfig"]["UsernsMode"]).must_equal "keep-id"
+        _(runner_payload["HostConfig"]["UsernsMode"]).must_equal ""
       end
 
       it "is still overridden by privileged" do
-        extra_config[:user_ns_mode] = "keep-id"
+        extra_config[:user_ns_mode] = ""
         extra_config[:privileged] = true
 
         _(runner_payload["HostConfig"]["UsernsMode"]).must_equal "host"
