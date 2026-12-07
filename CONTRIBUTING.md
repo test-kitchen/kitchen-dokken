@@ -142,11 +142,8 @@ These suites run against **Cinc**, so neither the converge nor the verify needs
 a licence key. That is what lets them run on pull requests from forks, where
 repository secrets are unavailable.
 
-`inspec-core` is pinned below 6 for the same reason: from 6.6.0 the gem ships
-under a Chef EULA and refuses to run without an entitlement. That pin is the
-Apache-2.0 line Cinc Auditor is itself built from — there is no `cinc-auditor`
-gem to depend on instead, because Cinc Auditor ships as omnibus packages and
-`kitchen-inspec` loads InSpec in-process as a library.
+The `cinc_auditor` verifier runs the profiles over Dokken's Docker transport.
+Bundler installs its runtime, `cinc-auditor-bin`, from Cinc RubyGems.
 
 To exercise the Chef Infra path instead, use the parallel config. You will need
 a licence:
