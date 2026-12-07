@@ -168,7 +168,7 @@ describe Dokken::Helpers do
     it "returns the daemon's info payload" do
       ::Docker.stubs(:info).returns("OperatingSystem" => "Ubuntu")
 
-      _(host.docker_info("unix:///var/run/docker.sock")).must_equal("OperatingSystem" => "Ubuntu")
+      _(host.docker_info("unix:///var/run/docker.sock")).must_equal({ "OperatingSystem" => "Ubuntu" })
     end
 
     it "asks the daemon only once for a repeated host" do
@@ -513,11 +513,11 @@ describe Dokken::Helpers do
     end
 
     it "turns a single port string into an ExposedPorts hash" do
-      _(host.coerce_exposed_ports("80")).must_equal("80/tcp" => {})
+      _(host.coerce_exposed_ports("80")).must_equal({ "80/tcp" => {} })
     end
 
     it "turns a list of port strings into one ExposedPorts hash" do
-      _(host.coerce_exposed_ports(["8080:80", "53/udp"])).must_equal("80/tcp" => {}, "53/udp" => {})
+      _(host.coerce_exposed_ports(["8080:80", "53/udp"])).must_equal({ "80/tcp" => {}, "53/udp" => {} })
     end
 
     it "expands a range into one entry per port" do
@@ -537,18 +537,18 @@ describe Dokken::Helpers do
     end
 
     it "builds a PortBindings hash from a host:container spec" do
-      _(host.coerce_port_bindings(["8080:80"])).must_equal(
+      _(host.coerce_port_bindings(["8080:80"])).must_equal({
         "80/tcp" => [{ "HostIp" => "0.0.0.0", "HostPort" => "8080" }]
-      )
+      })
     end
 
     it "collects several host bindings for one container port" do
-      _(host.coerce_port_bindings(["127.0.0.1:8080:80", "10.0.0.1:9090:80"])).must_equal(
+      _(host.coerce_port_bindings(["127.0.0.1:8080:80", "10.0.0.1:9090:80"])).must_equal({
         "80/tcp" => [
           { "HostIp" => "127.0.0.1", "HostPort" => "8080" },
           { "HostIp" => "10.0.0.1", "HostPort" => "9090" },
         ]
-      )
+      })
     end
 
     it "expands a range into one binding per port" do
@@ -560,8 +560,8 @@ describe Dokken::Helpers do
     it "read the :ports config key" do
       config[:ports] = ["8080:80"]
 
-      _(host.exposed_ports).must_equal("80/tcp" => {})
-      _(host.port_bindings).must_equal("80/tcp" => [{ "HostIp" => "0.0.0.0", "HostPort" => "8080" }])
+      _(host.exposed_ports).must_equal({ "80/tcp" => {} })
+      _(host.port_bindings).must_equal({ "80/tcp" => [{ "HostIp" => "0.0.0.0", "HostPort" => "8080" }] })
     end
   end
 
@@ -576,10 +576,10 @@ describe Dokken::Helpers do
       config[:ipv6] = true
       config[:ipv6_subnet] = "2001:db8:1::/64"
 
-      _(host.network_settings).must_equal(
+      _(host.network_settings).must_equal({
         "EnableIPv6" => true,
         "IPAM" => { "Config" => [{ "Subnet" => "2001:db8:1::/64" }] }
-      )
+      })
     end
   end
 

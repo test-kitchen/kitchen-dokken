@@ -74,6 +74,8 @@ describe "the test-kitchen methods kitchen-dokken overrides" do
       File.write(File.join(dir, "suite.rb"), "")
 
       verifier = Kitchen::Verifier::Base.new
+      # Dokken overrides create_sandbox, so set the state Core would initialise.
+      verifier.instance_variable_set(:@sandbox_path, dir)
       verifier.stubs(:sandbox_path).returns(dir)
       verifier.stubs(:debug)
       verifier.send(:cleanup_sandbox)
