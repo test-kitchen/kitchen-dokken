@@ -253,7 +253,7 @@ a bare scalar is wrapped for you, so `cap_add: SYS_ADMIN` and
 | `cap_drop` | String, Array\<String\> | none | Linux capabilities to drop. |
 | `security_opt` | String, Array\<String\> | none | Values for `--security-opt`, e.g. `seccomp=unconfined`. |
 | `userns_host` | Boolean | `false` | Shorthand for `user_ns_mode: host`: disable user-namespace remapping for the container. |
-| `user_ns_mode` | String | none | Docker `UsernsMode` for the container. Wins over `userns_host`; `privileged` forces `host` regardless. |
+| `user_ns_mode` | String | none | Container engine `UsernsMode`. Docker accepts `host` or an empty string for the daemon default. An explicit value overrides `userns_host`. Privileged mode forces `host`. |
 | `cgroupns_host` | Boolean | `false` | Run in the host cgroup namespace. |
 | `memory_limit` | Integer | `0` (unlimited) | Container memory limit, in bytes. |
 
