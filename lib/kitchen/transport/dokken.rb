@@ -367,9 +367,7 @@ module Kitchen
         # @api private
         def rsync_command(locals, remote, ssh_ip, ssh_port, key_dir)
           # rsync word-splits the -e value itself, so this one stays a
-          # string. It carries no user-supplied path: key_dir is built by
-          # {#write_insecure_key} under Dir.tmpdir, and ssh_port comes from
-          # the daemon's own port bindings.
+          # string. The separate sandbox paths are passed as argv below.
           ssh_opts = [
             "ssh -2",
             "-i #{key_dir}/id_rsa",

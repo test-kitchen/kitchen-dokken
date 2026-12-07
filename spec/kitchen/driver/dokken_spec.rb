@@ -1739,12 +1739,33 @@ describe Kitchen::Driver::Dokken do
       _(driver.send(:docker_config_creds)["quay.io"].call).must_be_nil
     end
 
+    it "pulls anonymously when the credential helper returns a JSON scalar" do
+      write_docker_config("credHelpers" => { "quay.io" => "ecr-login" })
+      Open3.stubs(:capture2).returns(["null", stub(success?: true, exitstatus: 0)])
+
+      _(driver.send(:docker_config_creds)["quay.io"].call).must_be_nil
+    end
+
+    it "ignores invalid credential maps" do
+      write_docker_config("auths" => { "quay.io" => nil }, "credHelpers" => [])
+
+      _(driver.send(:docker_config_creds)).must_equal({})
+    end
+
+    it "ignores a config.json with a non-object root" do
+      write_docker_config([])
+
+      _(driver.send(:docker_config_creds)).must_equal({})
+    end
+
     # An interrupted `docker login` leaves a truncated config.json behind.
     # That used to abort every kitchen create with a bare parser error, from
     # a code path the user never asked for.
     it "ignores a config.json that is not valid JSON" do
       FileUtils.mkdir_p(File.join(tmphome, ".docker"))
-      File.write(File.join(tmphome, ".docker", "config.json"), '{"auths": ')
+      config_file = File.join(tmphome, ".docker", "config.json")
+      File.write(config_file, '{"auths": {"quay.io": {"auth": "test-credential"}},')
+      driver.expects(:warn).with("Ignoring #{config_file}: invalid JSON")
 
       _(driver.send(:docker_config_creds)).must_equal({})
     end

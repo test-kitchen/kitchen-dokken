@@ -817,9 +817,9 @@ module Kitchen
         config_file = ::File.join(::Dir.home, ".docker", "config.json")
         if ::File.exist?(config_file)
           config = read_docker_config(config_file)
-          if config["auths"]
+          if config["auths"].is_a?(Hash)
             config["auths"].each do |k, v|
-              next if v["auth"].nil?
+              next unless v.is_a?(Hash) && v["auth"].is_a?(String)
 
               # Split once: a colon is legal inside a registry password.
               username, password = Base64.decode64(v["auth"]).split(":", 2)
@@ -827,8 +827,10 @@ module Kitchen
             end
           end
 
-          if config["credHelpers"]
+          if config["credHelpers"].is_a?(Hash)
             config["credHelpers"].each do |k, v|
+              next unless v.is_a?(String) && !v.empty?
+
               @docker_config_creds[k] = Proc.new { credential_helper_creds(k, v) }
             end
           end
@@ -852,8 +854,15 @@ module Kitchen
       # @param config_file [String] path to config.json
       # @return [Hash] the parsed config, or an empty hash
       def read_docker_config(config_file)
-        JSON.load_file!(config_file)
-      rescue JSON::ParserError, ::SystemCallError, IOError => e
+        config = JSON.load_file!(config_file)
+        return config if config.is_a?(Hash)
+
+        warn("Ignoring #{config_file}: expected a JSON object")
+        {}
+      rescue JSON::ParserError
+        warn("Ignoring #{config_file}: invalid JSON")
+        {}
+      rescue ::SystemCallError, IOError => e
         warn("Ignoring #{config_file}: #{e.message}")
         {}
       end
@@ -867,7 +876,7 @@ module Kitchen
       # helper name straight to /bin/sh.
       #
       # A helper that is not installed, that fails, or that answers with
-      # anything other than JSON is reported and treated as "no credentials
+      # anything other than a JSON object is reported and treated as "no credentials
       # for this registry", so the pull is retried anonymously. Previously
       # the not-installed case reached JSON.parse with the empty string
       # /bin/sh returns for status 127, and the whole run died on
@@ -887,6 +896,11 @@ module Kitchen
         end
 
         c = JSON.parse(output)
+        unless c.is_a?(Hash)
+          warn("#{program} did not return a JSON object for #{registry}; pulling anonymously")
+          return nil
+        end
+
         { serveraddress: c["ServerURL"], username: c["Username"], password: c["Secret"] }
       rescue ::SystemCallError => e
         warn("Could not run #{program} for #{registry} (#{e.message}); pulling anonymously")
