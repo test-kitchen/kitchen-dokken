@@ -23,7 +23,7 @@ provisioner:
   product_name: cinc
 
 verifier:
-  name: cinc_auditor
+  name: inspec
 
 platforms:
   - name: almalinux-9
@@ -52,6 +52,9 @@ suites:
     excludes: [alpine]
     run_list:
       - recipe[dokken_test::default]
+    verifier:
+      inspec_tests:
+        - test/integration/default
 
   # Guards the sandbox lifecycle: the same run_list has to converge twice with
   # nothing left to change the second time.
@@ -65,7 +68,7 @@ suites:
       - recipe[dokken_test::default]
     verifier:
       inspec_tests:
-        - test/integration/default/inspec
+        - test/integration/default
 
   # --- networking ----------------------------------------------------------
   # bridge and host take the branch in start_runner_container that skips
@@ -79,7 +82,7 @@ suites:
       - recipe[dokken_test::default]
     verifier:
       inspec_tests:
-        - test/integration/default/inspec
+        - test/integration/default
 
   - name: host
     excludes: [alpine]
@@ -89,7 +92,7 @@ suites:
       - recipe[dokken_test::default]
     verifier:
       inspec_tests:
-        - test/integration/default/inspec
+        - test/integration/default
 
   - name: dns
     excludes: [alpine]
@@ -101,6 +104,9 @@ suites:
         - example.com
     run_list:
       - recipe[dokken_test::default]
+    verifier:
+      inspec_tests:
+        - test/integration/dns
 
   - name: ipv6
     excludes: [alpine]
@@ -108,6 +114,9 @@ suites:
       ipv6: true
     run_list:
       - recipe[dokken_test::default]
+    verifier:
+      inspec_tests:
+        - test/integration/ipv6
 
   # --- storage and limits --------------------------------------------------
   - name: tmpfs
@@ -117,6 +126,9 @@ suites:
         /mnt/dokken-tmpfs: rw,noexec,nosuid,nodev,size=65536k
     run_list:
       - recipe[dokken_test::default]
+    verifier:
+      inspec_tests:
+        - test/integration/tmpfs
 
   - name: volumes
     excludes: [alpine]
@@ -127,6 +139,9 @@ suites:
         - <%= Dir.pwd %>/LICENSE:/mnt/license:ro
     run_list:
       - recipe[dokken_test::default]
+    verifier:
+      inspec_tests:
+        - test/integration/volumes
 
   - name: resources
     excludes: [alpine]
@@ -134,6 +149,9 @@ suites:
       memory_limit: 536870912  # 512MiB
     run_list:
       - recipe[dokken_test::default]
+    verifier:
+      inspec_tests:
+        - test/integration/resources
 
   # --- driver-only suites, no converge -------------------------------------
   # `hello` is the peer `helloagain` talks to. Between them they cover the
@@ -165,6 +183,9 @@ suites:
         - '8301'
         - '8301:8301/udp'
         - '127.0.0.1:8500:8500'
+    verifier:
+      inspec_tests:
+        - test/integration/helloagain
 
   # Pins the runner and the cinc volume container to a non-host architecture.
   # Needs QEMU on the runner; see the `arch` job in the integration workflow.
@@ -172,3 +193,6 @@ suites:
     includes: [alpine]
     driver:
       platform: linux/arm64
+    verifier:
+      inspec_tests:
+        - test/integration/arch

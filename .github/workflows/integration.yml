@@ -13,14 +13,14 @@ concurrency:
   group: integration-${{ github.ref }}
   cancel-in-progress: true
 
-# Every job below runs kitchen.yml, which uses Cinc for both the converge and
-# the verify. Nothing here needs CHEF_LICENSE_KEY, so these suites also run on
-# pull requests from forks, where secrets are unavailable.
+# Every job uses kitchen.yml with Cinc Client and InSpec. The suites need
+# no CHEF_LICENSE_KEY and can run on pull requests from forks.
 
 jobs:
   # The bulk of the coverage: one driver feature per suite, on both supported
   # init platforms. `kitchen test` means create -> converge -> verify ->
-  # destroy, including the Cinc Auditor assertions.
+  # destroy, so InSpec actually asserts behaviour rather than the job merely
+  # proving that a converge exited zero.
   features:
     name: ${{ matrix.suite }} / ${{ matrix.os }}
     runs-on: ubuntu-latest

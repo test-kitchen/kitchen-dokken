@@ -17,7 +17,7 @@ By participating you agree to the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 ## Getting set up
 
-Use Ruby 3.4 or 4.0 for development. A Docker daemon is only required for the
+You need Ruby 3.4 or later. A Docker daemon is only required for the
 integration suites — the unit suite runs anywhere.
 
 ```shell
@@ -142,8 +142,11 @@ These suites run against **Cinc**, so neither the converge nor the verify needs
 a licence key. That is what lets them run on pull requests from forks, where
 repository secrets are unavailable.
 
-The `cinc_auditor` verifier runs the profiles over Dokken's Docker transport.
-Bundler installs its runtime, `cinc-auditor-bin`, from Cinc RubyGems.
+`inspec-core` is pinned below 6 for the same reason: from 6.6.0 the gem ships
+under a Chef EULA and refuses to run without an entitlement. That pin is the
+Apache-2.0 line Cinc Auditor is itself built from — there is no `cinc-auditor`
+gem to depend on instead, because Cinc Auditor ships as omnibus packages and
+`kitchen-inspec` loads InSpec in-process as a library.
 
 To exercise the Chef Infra path instead, use the parallel config. You will need
 a licence:

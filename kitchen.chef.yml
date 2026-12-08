@@ -1,9 +1,10 @@
 ---
 # The Chef Infra equivalent of kitchen.yml, for anyone who has a licence.
 #
-# CI runs kitchen.yml with Cinc Client. Chef Infra Client requires a licence
-# entitlement, which is unavailable to pull requests from forks. Both configs
-# use Cinc Auditor to verify the cookbook.
+# CI runs kitchen.yml (Cinc) instead: Chef Infra Client 26+ and InSpec 6+ both
+# refuse to run without a licence entitlement, which cannot be provided to
+# pull requests from forks. The driver's chef-vs-cinc branching is covered by
+# the unit suite, so nothing here is unique to Chef beyond the product itself.
 #
 #   CHEF_LICENSE_KEY=<key> KITCHEN_YAML=kitchen.chef.yml bundle exec kitchen test
 
@@ -20,7 +21,7 @@ provisioner:
   product_name: chef
 
 verifier:
-  name: cinc_auditor
+  name: inspec
 
 platforms:
   - name: almalinux-9
@@ -34,6 +35,9 @@ platforms:
       pid_one_command: /bin/systemd
 
 suites:
-  - name: chef
+  - name: default
     run_list:
       - recipe[dokken_test::default]
+    verifier:
+      inspec_tests:
+        - test/integration/chef
