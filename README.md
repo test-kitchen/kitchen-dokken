@@ -83,7 +83,7 @@ use [kitchen-docker](https://github.com/test-kitchen/kitchen-docker).
 
 ## Requirements
 
-- Ruby 3.1 or later
+- Ruby 3.4 or later
 - A reachable Docker daemon — Docker Engine, Docker Desktop, Rancher Desktop
   or [Podman](documentation/PODMAN.md)
 - Test Kitchen 3.0 or later (below 5.0)

@@ -13,9 +13,8 @@ concurrency:
   group: integration-${{ github.ref }}
   cancel-in-progress: true
 
-# Every job below runs kitchen.yml, which uses Cinc for both the converge and
-# the verify. Nothing here needs CHEF_LICENSE_KEY, so these suites also run on
-# pull requests from forks, where secrets are unavailable.
+# Every job uses kitchen.yml with Cinc Client and InSpec. The suites need
+# no CHEF_LICENSE_KEY and can run on pull requests from forks.
 
 jobs:
   # The bulk of the coverage: one driver feature per suite, on both supported
@@ -192,7 +191,7 @@ jobs:
             echo "::endgroup::"
           done
 
-  # The plugin has to load and converge on every Ruby the gemspec allows.
+  # Check that the plugin loads and converges on both baseline Rubies.
   ruby:
     name: ruby ${{ matrix.ruby }}
     runs-on: ubuntu-latest
@@ -200,7 +199,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        ruby: ["3.1", "3.4", "4.0"]
+        ruby: ["3.4", "4.0"]
     steps:
       - uses: actions/checkout@v7
       - uses: ruby/setup-ruby@v1

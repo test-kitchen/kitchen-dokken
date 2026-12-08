@@ -17,7 +17,7 @@ By participating you agree to the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 ## Getting set up
 
-You need Ruby 3.1 or later. A Docker daemon is only required for the
+You need Ruby 3.4 or later. A Docker daemon is only required for the
 integration suites — the unit suite runs anywhere.
 
 ```shell
@@ -212,7 +212,7 @@ Two workflows, neither of which needs a secret:
 
 | Workflow | Jobs |
 | --- | --- |
-| `lint.yml` | cookstyle, yamllint, markdownlint, and the unit suite on Ruby 3.1 – 4.0 |
+| `lint.yml` | cookstyle, yamllint, markdownlint, and the unit suite on Ruby 3.4 and 4.0 |
 | `integration.yml` | the suites above, on `almalinux-9` and `ubuntu-2404` |
 
 `integration.yml` also holds two jobs that cannot be reproduced by running a
