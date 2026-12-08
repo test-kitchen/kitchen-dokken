@@ -7,3 +7,5 @@ name: "Lint & Unit Tests"
 jobs:
   lint-unit:
     uses: test-kitchen/.github/.github/workflows/lint-unit.yml@main
+    with:
+      ruby_versions: '["3.4", "4.0"]'
