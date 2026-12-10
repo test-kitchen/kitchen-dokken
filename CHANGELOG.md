@@ -11,6 +11,15 @@
 * Docs: document the last four options and lead with Cinc ([#398](https://github.com/test-kitchen/kitchen-dokken/pull/398)) ([c13e9ba](https://github.com/test-kitchen/kitchen-dokken/commit/c13e9ba))
 * Remove dependabot config in favor of renovate ([#400](https://github.com/test-kitchen/kitchen-dokken/pull/400)) ([b24f802](https://github.com/test-kitchen/kitchen-dokken/commit/b24f802))
 
+## [2.25.1](https://github.com/test-kitchen/kitchen-dokken/compare/v2.25.0...v2.25.1) (2026-12-08)
+
+
+### Bug Fixes
+
+* allow Test Kitchen 5 ([6bd752e](https://github.com/test-kitchen/kitchen-dokken/commit/6bd752ef885c7dc59df1031fc78a1c6a691af00b))
+* build the rsync and credential-helper command lines as argv ([#422](https://github.com/test-kitchen/kitchen-dokken/issues/422)) ([d26dba1](https://github.com/test-kitchen/kitchen-dokken/commit/d26dba10e62489b07b1e3cab3af2e682f340ebfa))
+* honour the configured user_ns_mode ([#423](https://github.com/test-kitchen/kitchen-dokken/issues/423)) ([7226204](https://github.com/test-kitchen/kitchen-dokken/commit/72262044f0d2ead22039a1332241cd402e472c5b))
+
 ## [2.25.0](https://github.com/test-kitchen/kitchen-dokken/compare/v2.24.0...v2.25.0) (2026-08-30)
 
 
