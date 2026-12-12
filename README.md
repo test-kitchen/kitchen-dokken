@@ -83,10 +83,10 @@ use [kitchen-docker](https://github.com/test-kitchen/kitchen-docker).
 
 ## Requirements
 
-- Ruby 3.4 or later
+- Ruby 4.0 or later on the host running Test Kitchen
 - A reachable Docker daemon — Docker Engine, Docker Desktop, Rancher Desktop
   or [Podman](documentation/PODMAN.md)
-- Test Kitchen 3.0 or later (below 5.0)
+- Test Kitchen 3.0 or later (below 6.0)
 - `kitchen-omnibus-chef` 1.0 or later, which is where the `ChefInfra`
   provisioner this plugin extends now lives
 
@@ -630,7 +630,7 @@ docker run --rm \
   --network dokken \
   -v /var/run/docker.sock:/var/run/docker.sock \
   -v "$PWD:/workspace" -w /workspace \
-  ruby:3.4 bundle exec kitchen test
+  ruby:4.0 bundle exec kitchen test
 ```
 
 Without it the converge fails at `Transferring files` with a connection
